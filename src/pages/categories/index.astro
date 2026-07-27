@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllPosts, getCategories, categoryCounts, tagCounts } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { ui } from '../../lib/ui';
+
+const posts = await getAllPosts();
+const counts = categoryCounts(posts);
+const tags = tagCounts(posts);
+const t = ui(SITE.uiLang);
+
+const used = getCategories(posts);
+---
+
+<BaseLayout title={t.categories} description={t.categoriesIntro}>
+  {/* 这句说明不再显示在页面上，但仍然作为本页的 meta description
+      供搜索引擎和链接预览使用（见上面 BaseLayout 的 description）。 */}
+  <div class="page-head">
+    <h1>{t.categories}</h1>
+  </div>
+
+  {/* 先给全局：有哪些分类、有哪些标签，一屏之内看全。
+      分类芯片是页内锚点，点了直接跳到下面对应的分组。 */}
+  <nav class="overview" aria-label={t.categories}>
+    <ul class="chips">
+      {
+        used.map((c) => (
+          <li>
+            <a class="chip chip-lg" href={`#cat-${c}`}>
+              {c}
+              <span class="count">{counts.get(c)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="overview-tags">
+      <h2>{t.tags}</h2>
+      <ul class="chips">
+        {
+          tags.map(([tag, n]) => (
+            <li>
+              <a class="chip" href={`/tags/${encodeURIComponent(tag)}/`}>
+                {tag}
+                <span class="count">{n}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  {
+    used.map((c) => (
+      <section class="year-group" id={`cat-${c}`}>
+        <div class="list-head">
+          <h2>
+            <a href={`/categories/${c}/`}>{c}</a>
+            <span class="sub"> · {t.count(counts.get(c) ?? 0)}</span>
+          </h2>
+        </div>
+        <PostList posts={posts.filter((p) => p.data.category === c)} />
+      </section>
+    ))
+  }
+</BaseLayout>

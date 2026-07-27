@@ -1,0 +1,36 @@
+# 构建产物
+dist/
+
+# Astro 生成的类型与缓存
+.astro/
+
+# 依赖
+node_modules/
+
+# 日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 环境变量
+.env
+.env.production
+
+# macOS
+.DS_Store
+
+# 编辑器
+.idea/
+.vscode/
+
+# 一次性迁移脚本：只在本机、只在旧 Hexo 目录还在时有意义，不进仓库。
+# 它们保留在本地作为「内容是怎么变过来的」的记录，见 scripts/migration/README.md
+scripts/migration/
+
+# 文档一律只留本机，不进仓库。
+# BUILD_PLAN 是需求决策与建站过程，ACCEPTANCE 是验收记录，
+# README 是写作与发布的操作手册。三者对构建和运行都没有影响。
+BUILD_PLAN.md
+ACCEPTANCE.md
+README.md

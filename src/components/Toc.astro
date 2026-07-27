@@ -1,0 +1,114 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { ui } from '../lib/ui';
+import { SITE } from '../lib/site';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+const t = ui(SITE.uiLang);
+
+// 收 h1~h3。不能只收 h2 起——有的文章（比如 OS 内核那篇）用 h1 当大节标题，
+// 只从 h2 开始会把整个顶层结构漏掉。
+// slug 为空的标题跳过：纯标点的标题（如「！！！」）经 slugger 处理后是空串，
+// 生成的 href="#" 会让浏览器跳回页首，比不显示更糟。
+const picked = headings.filter(
+  (h) => h.depth <= 3 && h.slug && h.text.trim()
+);
+
+// 按文中实际出现的最浅层级做基准，缩进用相对深度。
+// 这样无论作者从 # 还是 ## 起头，目录的层次都正确。
+const base = picked.length ? Math.min(...picked.map((h) => h.depth)) : 1;
+const items = picked.map((h) => ({ ...h, level: h.depth - base }));
+---
+
+{
+  items.length >= 3 && (
+    <nav class="toc" aria-label={t.toc}>
+      <details class="toc-box" open>
+        <summary>{t.toc}</summary>
+        <ul>
+          {items.map((h) => (
+            <li class={`toc-l${Math.min(h.level, 2)}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </nav>
+  )
+}
+
+<script>
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]')
+  );
+
+  if (links.length) {
+    const entries = links
+      .map((a) => ({
+        a,
+        el: document.getElementById(decodeURIComponent(a.hash.slice(1))),
+      }))
+      .filter((e): e is { a: HTMLAnchorElement; el: HTMLElement } => !!e.el);
+
+    let current: HTMLAnchorElement | null = null;
+
+    function setCurrent(a: HTMLAnchorElement | null) {
+      if (a === current) return;
+      current?.removeAttribute('aria-current');
+      a?.setAttribute('aria-current', 'true');
+      current = a;
+      if (!a) return;
+      // 目录很长时把当前项滚进可视区
+      const box = a.closest('.toc-box') as HTMLElement | null;
+      if (box && box.scrollHeight > box.clientHeight + 4) {
+        const target = a.offsetTop - box.clientHeight / 2 + a.offsetHeight / 2;
+        box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * 不用 IntersectionObserver 的「可见集合」来判断——同屏可能有多个标题，
+     * 谁算「当前」取决于阈值，跳转后极易高亮到下一节去。
+     * 改成直接算：最后一个越过阈值线的标题就是当前所在章节。
+     */
+    const THRESHOLD = 110;
+    function update() {
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setCurrent(entries[entries.length - 1].a);
+        return;
+      }
+      let found: HTMLAnchorElement | null = null;
+      for (const e of entries) {
+        if (e.el.getBoundingClientRect().top <= THRESHOLD) found = e.a;
+        else break;
+      }
+      setCurrent(found ?? entries[0].a);
+    }
+
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        update();
+        ticking = false;
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    // 点击时立刻高亮，不必等滚动动画结束
+    for (const { a } of entries) {
+      a.addEventListener('click', () => setCurrent(a));
+    }
+
+    update();
+  }
+</script>

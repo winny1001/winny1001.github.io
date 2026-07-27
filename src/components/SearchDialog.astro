@@ -1,0 +1,104 @@
+---
+import { ui } from '../lib/ui';
+import { SITE } from '../lib/site';
+
+// 搜索弹窗本体。放在 <body> 末尾，按钮在 SearchButton.astro（导航栏里）。
+// Pagefind 在 astro build 之后扫描 dist/ 生成索引，纯静态可用；
+// npm run dev 下索引不存在，会显示一句说明而不是静默失败。
+const t = ui(SITE.uiLang);
+---
+
+<dialog class="search-dialog" aria-label={t.searchDialogLabel}>
+  <div id="pagefind-ui"></div>
+  <p class="search-hint">{t.searchHint}</p>
+</dialog>
+
+{/*
+  这段必须用 is:inline。Pagefind 的产物是 astro build 跑完之后才由 pagefind
+  生成的，打包阶段解析不到 /pagefind/pagefind-ui.js。交给打包器处理时，它会
+  把动态 import 包进自己的预加载辅助函数，并留下一个未被替换的 __VITE_PRELOAD__
+  占位符——运行时直接 ReferenceError，错误被 catch 吞掉后表现就是「永远提示
+  索引尚未生成」，而实际上索引是好的。
+  is:inline 让这段原样输出，由浏览器原生的动态 import 加载。
+*/}
+<script is:inline define:vars={{ PF: t.pagefind, UNAVAIL: t.searchUnavailable("__WHY__") }}>
+  (function () {
+    var btn = document.querySelector('.search-btn');
+    var dlg = document.querySelector('.search-dialog');
+    if (!btn || !dlg) return;
+    var loaded = false;
+
+    function ensureLoaded() {
+      if (loaded) return;
+      loaded = true;
+
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/pagefind/pagefind-ui.css';
+      document.head.appendChild(css);
+
+      function fail(why) {
+        var box = document.getElementById('pagefind-ui');
+        if (box) {
+          box.innerHTML =
+            '<p class="search-unavailable">' +
+            UNAVAIL.replace('__WHY__', why) +
+            '</p>';
+        }
+      }
+
+      // pagefind-ui.js 不是 ES 模块，而是一个 IIFE，末尾做 window.PagefindUI = ...
+      // 所以不能用 import() —— 那样能加载执行，但模块命名空间里没有任何导出，
+      // mod.PagefindUI 会是 undefined。必须用普通 script 标签加载，再读 window。
+      var s = document.createElement('script');
+      s.src = '/pagefind/pagefind-ui.js';
+      s.onload = function () {
+        if (typeof window.PagefindUI !== 'function') {
+          fail('脚本已加载但未导出 PagefindUI');
+          return;
+        }
+        new window.PagefindUI({
+          element: '#pagefind-ui',
+          showSubResults: true,
+          showImages: false,
+          pageSize: 6,
+          translations: PF,
+        });
+      };
+      s.onerror = function () {
+        fail('/pagefind/pagefind-ui.js 加载失败');
+      };
+      document.head.appendChild(s);
+    }
+
+    function open() {
+      ensureLoaded();
+      dlg.showModal();
+      setTimeout(function () {
+        var input = dlg.querySelector('input');
+        if (input) input.focus();
+      }, 60);
+    }
+
+    btn.addEventListener('click', open);
+
+    // 点击遮罩区域关闭
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) dlg.close();
+    });
+
+    // 「/」唤起，但别抢走正在输入的焦点
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      var typing =
+        t &&
+        (t.tagName === 'INPUT' ||
+          t.tagName === 'TEXTAREA' ||
+          t.isContentEditable);
+      if (e.key === '/' && !typing && !dlg.open) {
+        e.preventDefault();
+        open();
+      }
+    });
+  })();
+</script>

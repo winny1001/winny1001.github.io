@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getAllPosts } from '../lib/posts';
+import { SITE } from '../lib/site';
+import { ui } from '../lib/ui';
+
+// 中英文章混排；同一篇的中英两版只出现一次（详见 getAllPosts）
+const posts = await getAllPosts();
+const recent = posts.slice(0, SITE.homePostCount);
+const hasMore = posts.length > recent.length;
+const t = ui(SITE.uiLang);
+---
+
+<BaseLayout hero={true}>
+  <section class="intro">
+    <h1 class="intro-heading">{SITE.title}</h1>
+    <p class="intro-tagline">{SITE.tagline}</p>
+    {SITE.intro.map((p) => <p class="intro-bio">{p}</p>)}
+  </section>
+
+  <section class="home-list">
+    <div class="list-head">
+      <h2>{t.recent}</h2>
+    </div>
+    <PostList posts={recent} />
+    {hasMore && <a class="more" href="/posts/">{t.viewAll(posts.length)}</a>}
+  </section>
+</BaseLayout>

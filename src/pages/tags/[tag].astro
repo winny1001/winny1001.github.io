@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllPosts, tagCounts } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { ui } from '../../lib/ui';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return tagCounts(posts).map(([tag]) => ({
+    params: { tag },
+    props: { list: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { list } = Astro.props;
+const t = ui(SITE.uiLang);
+---
+
+<BaseLayout title={`#${tag}`} description={`Posts tagged ${tag}`}>
+  <div class="page-head">
+    <h1>#{tag} <span class="count">{t.count(list.length)}</span></h1>
+    <p><a href="/categories/">{t.allCategoriesAndTags}</a></p>
+  </div>
+  <PostList posts={list} />
+</BaseLayout>

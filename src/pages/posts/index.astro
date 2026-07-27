@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllPosts, groupByYear } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { ui } from '../../lib/ui';
+
+const posts = await getAllPosts();
+const groups = groupByYear(posts);
+const t = ui(SITE.uiLang);
+---
+
+<BaseLayout title={t.allPosts} description={t.allPosts}>
+  <div class="page-head">
+    <h1>{t.allPosts} <span class="count">{t.count(posts.length)}</span></h1>
+  </div>
+
+  {
+    groups.map(([year, list]) => (
+      <section class="year-group">
+        <h2>{year}</h2>
+        <PostList posts={list} />
+      </section>
+    ))
+  }
+</BaseLayout>

@@ -1,0 +1,60 @@
+name: Build and deploy
+
+on:
+  push:
+    branches:
+      - main
+      # 上线前用来验证 CI 能否跑通的分支。只构建，不部署（见下面 deploy 的 if）。
+      - astro-preview
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署；不取消进行中的，避免半途中断留下不完整的站点
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          # 当前 LTS（Krypton）。package.json 要求 >=22.12
+          node-version: 24
+          cache: npm
+
+      # npm ci 而非 npm install：严格按 package-lock.json 安装，
+      # 保证 CI 里装的依赖和本地验证过的完全一致
+      - run: npm ci
+
+      # 这一步同时跑 astro build 和 pagefind（见 package.json 的 build 脚本），
+      # 所以搜索索引会随每次部署重新生成
+      - run: npm run build
+
+      # 内容完整性与全站链接检查。构建产物有问题就让部署失败，
+      # 而不是把坏掉的站点推上线
+      - run: npm run check
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    # 只有 main 才部署。推到 astro-preview 只会跑上面的 build，
+    # 用来确认 CI 环境没问题，不会碰到线上站点。
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

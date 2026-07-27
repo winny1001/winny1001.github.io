@@ -1,0 +1,15 @@
+---
+import { ui } from '../lib/ui';
+import { SITE } from '../lib/site';
+
+// 只是导航栏里的那个按钮。弹窗本体在 SearchDialog.astro，
+// 放在 <body> 末尾——把 <dialog> 塞进 <nav> 会污染导航的语义。
+const t = ui(SITE.uiLang);
+---
+
+<button class="search-btn" type="button" aria-label={t.search} title={t.searchTitle}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7"></circle>
+    <path d="M20 20l-3.6-3.6"></path>
+  </svg>
+</button>

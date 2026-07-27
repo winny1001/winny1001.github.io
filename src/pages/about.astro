@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+---
+
+<BaseLayout title="About" description={SITE.description}>
+  <div class="page-head">
+    <h1>About</h1>
+  </div>
+  <div class="prose">
+    <p>Winny here. A small patch of the Internet where I dig around and write down what I find.</p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { ui } from '../lib/ui';
+import { SITE } from '../lib/site';
+
+// 回到顶部。滚过一屏才出现，平时 opacity:0 且 pointer-events:none，
+// 不会挡住右下角的内容。
+const t = ui(SITE.uiLang);
+---
+
+<button class="scroll-top" type="button" aria-label={t.backToTop} title={t.backToTop}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5"></path>
+    <path d="M5 12l7-7 7 7"></path>
+  </svg>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.scroll-top');
+  if (btn) {
+    // 滚过一屏才显示：比固定像素值更贴合不同屏幕
+    const threshold = () => Math.max(320, window.innerHeight * 0.9);
+
+    let ticking = false;
+    const update = () => {
+      btn.classList.toggle('visible', window.scrollY > threshold());
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+
+    btn.addEventListener('click', () => {
+      const reduce = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+</script>

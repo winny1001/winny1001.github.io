@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getAllPosts, getCategories } from '../../lib/posts';
+import { SITE } from '../../lib/site';
+import { ui } from '../../lib/ui';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  // 分类页从文章里实际用到的分类生成，写一个新分类就自动多一页
+  return getCategories(posts).map((category) => ({
+    params: { category },
+    props: { list: posts.filter((p) => p.data.category === category) },
+  }));
+}
+
+const { category } = Astro.params;
+const { list } = Astro.props;
+const t = ui(SITE.uiLang);
+---
+
+<BaseLayout title={category} description={`Posts in ${category}`}>
+  <div class="page-head">
+    <h1>{category} <span class="count">{t.count(list.length)}</span></h1>
+    <p><a href="/categories/">{t.allCategories}</a></p>
+  </div>
+  <PostList posts={list} />
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+// 正文里的两个交互增强：代码块复制按钮、图片点击放大。
+// 都是渐进增强——没有 JS 时正文照常可读，只是少了这两个便利。
+---
+
+<script>
+  // ---------- 代码块复制按钮 ----------
+  // pre 自身是横向滚动容器，按钮直接放里面会跟着代码一起滚走，
+  // 所以外面套一层定位容器。
+  const blocks = document.querySelectorAll<HTMLPreElement>('.prose pre');
+  for (const pre of blocks) {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-block';
+    pre.parentNode?.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = '复制';
+    btn.setAttribute('aria-label', '复制代码');
+    wrap.appendChild(btn);
+
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = '已复制';
+        btn.classList.add('ok');
+      } catch {
+        btn.textContent = '复制失败';
+      }
+      setTimeout(() => {
+        btn.textContent = '复制';
+        btn.classList.remove('ok');
+      }, 1600);
+    });
+  }
+
+  // ---------- 图片点击放大 ----------
+  // CTF 截图里很多是小字终端/反汇编，正文宽度下根本看不清。
+  const imgs = document.querySelectorAll<HTMLImageElement>('.prose img');
+  if (imgs.length) {
+    let overlay: HTMLDivElement | null = null;
+
+    const close = () => {
+      if (!overlay) return;
+      overlay.classList.remove('open');
+      const el = overlay;
+      overlay = null;
+      setTimeout(() => el.remove(), 180);
+      document.body.style.removeProperty('overflow');
+    };
+
+    const open = (img: HTMLImageElement) => {
+      close();
+      overlay = document.createElement('div');
+      overlay.className = 'lightbox';
+      const big = document.createElement('img');
+      // currentSrc 拿的是浏览器按 srcset 实际选中的那张
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      overlay.appendChild(big);
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => overlay?.classList.add('open'));
+      overlay.addEventListener('click', close);
+    };
+
+    for (const img of imgs) {
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => open(img));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  }
+</script>

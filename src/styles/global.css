@@ -1,0 +1,1043 @@
+/* ==========================================================================
+   英文字体：Inter 可变字体，只自托管 latin 子集
+   文件取自 @fontsource-variable/inter（见 devDependencies），要升级就重新
+   复制 files/inter-latin-wght-normal.woff2 到 public/fonts/。
+   只带 latin 是因为中文由系统字体承担，而完整包里的西里尔/希腊/越南语等
+   6 个子集共 468KB 永远不会被请求，没必要进仓库和部署产物。
+   ========================================================================== */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-variable.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   设计 token
+   亮色是一套暖米色；暗色不用冷灰，而是同一色相压暗，保持整站的"暖"调性。
+   ========================================================================== */
+:root {
+  --bg: #faf5ea;
+  --bg-soft: #f2ebdc;
+  --text: #232019;
+  --text-2: #6b6355;
+  --text-3: #97907f;
+  --border: #e4dac4;
+  --border-soft: #ede5d5;
+  --accent: #b5651d;
+  --accent-soft: #b5651d1a;
+
+  --max-w: 720px;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'PingFang SC', monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #1f1d1a;
+  --bg-soft: #2a2621;
+  --text: #ede7db;
+  --text-2: #a9a08e;
+  --text-3: #7c7466;
+  --border: #3b352c;
+  --border-soft: #2e2924;
+  --accent: #d99a5b;
+  --accent-soft: #d99a5b1f;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   基础
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  /* 中文正文行高比英文需要更松，1.8 是长文阅读的舒适区 */
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* ==========================================================================
+   骨架
+   ========================================================================== */
+.wrap {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.site-header {
+  padding: 40px 0 0;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  /* 品牌是两行，导航链接对齐到第一行的基线 */
+  align-items: baseline;
+  gap: 10px 20px;
+  font-size: 15px;
+}
+
+/* 左上角只是个标识，不是大标题：短、小、安静 */
+.brand {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-right: 4px;
+}
+.brand:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-nav a {
+  color: var(--text-2);
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-nav .spacer {
+  flex: 1;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  line-height: 0;
+}
+.theme-toggle:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+/* 亮色显示月亮（点击切到暗色），暗色显示太阳 */
+:root[data-theme='dark'] .theme-toggle .i-moon,
+:root:not([data-theme='dark']) .theme-toggle .i-sun {
+  display: none;
+}
+
+/* 搜索按钮与主题切换按钮共用一套外观 */
+.search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  line-height: 0;
+}
+.search-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.search-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.search-dialog {
+  width: min(620px, calc(100vw - 32px));
+  margin: 12vh auto auto;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+.search-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.search-hint {
+  margin: 12px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: right;
+}
+.search-unavailable {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.search-unavailable code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* 让 Pagefind 自带的 UI 跟随本站配色 */
+#pagefind-ui {
+  --pagefind-ui-primary: var(--accent);
+  --pagefind-ui-text: var(--text);
+  --pagefind-ui-background: var(--bg);
+  --pagefind-ui-border: var(--border);
+  --pagefind-ui-tag: var(--bg-soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 8px;
+  --pagefind-ui-font: var(--font-sans);
+}
+
+/* 注意选择器写成 main.wrap：<main> 同时带着 .wrap 类，而 .wrap 的
+   `padding: 0 24px` 优先级高于单独的 `main`，会把上下内边距覆盖成 0。
+   这里用 main.wrap 提高优先级，并且只写 padding-top/bottom，
+   左右 24px 仍由 .wrap 提供。 */
+main.wrap {
+  /* 内页顶部留白 = 内页标题字号 24px 的 2 倍。
+     内页是「来找东西」的场景，尽快让内容进屏幕比仪式感重要。 */
+  padding-top: 48px;
+  padding-bottom: 72px;
+  min-height: 60vh;
+}
+/* 首屏留白 = 首屏标题字号 31px 的 2.5 倍。首页是第一印象，值得铺张。
+   参考站同一位置是 80px，基本重合。 */
+main.wrap.is-hero {
+  padding-top: 78px;
+}
+
+/* 内页页头：标题 + 可选的一行说明 */
+.page-head {
+  margin: 0 0 32px;
+}
+.page-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.page-head h1 .count {
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: 400;
+}
+.page-head p {
+  margin: 9px 0 0;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.site-footer {
+  padding: 0 0 48px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+/* 选择器写成 .wrap.footer-inner 而不是单独的 .footer-inner：
+   这个元素同时带着 .wrap，两者优先级相同，只靠书写顺序决定胜负太脆弱
+   （main 那里就因此踩过一次坑）。这里显式提高优先级。
+   线画在这一层 = 容器的 border-box，所以比正文里的线左右各长 24px。 */
+.wrap.footer-inner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-top: 48px;
+  border-top: 1px solid var(--border-soft);
+}
+.site-footer a {
+  color: var(--text-3);
+}
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   首页
+   ========================================================================== */
+
+/* 视觉隐藏但仍被屏幕阅读器读到 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 首屏。站名在这里才是大标题，左上角那个只是标识 */
+.intro {
+  max-width: 58ch;
+}
+
+.intro-heading {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 31px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.intro-tagline {
+  /* 座右铭是站名的附属，贴紧它；间距大了就读成两件独立的东西 */
+  margin: 3px 0 0;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* 自我介绍。写成多段就自动有段距，以后想加内容直接往 SITE.intro 里加 */
+.intro-bio {
+  margin: 30px 0 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.intro-bio + .intro-bio {
+  margin-top: 1em;
+}
+
+.home-list {
+  margin-top: 80px;
+}
+
+/* ==========================================================================
+   文章列表
+   ========================================================================== */
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.post-list li {
+  padding: 0;
+}
+
+/* 整条可点。hover 时用等量的负 margin + padding 把底色向两侧撑开，
+   内容盒位置不变，所以不会有布局抖动。
+   条目之间不画分隔线——区块标题那条线已经承担了分节，条目靠留白区分即可，
+   线太多会把列表切得很碎。 */
+.post-item {
+  display: block;
+  padding: 13px 0;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.post-item:hover {
+  background: var(--bg-soft);
+  border-radius: 6px;
+  margin: 0 -12px;
+  padding: 13px 12px;
+  text-decoration: none;
+}
+.post-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.post-list .title {
+  display: block;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.post-list time {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-3);
+  /* 等宽 + 11.5px：让日期退成标题下的一个小标记，而不是一行内容 */
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  /* 日期是一个整体，任何宽度下都不该断成两行 */
+  white-space: nowrap;
+}
+
+.post-list .excerpt {
+  display: block;
+  margin: 7px 0 0;
+  color: var(--text-2);
+  font-size: 14.5px;
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-item {
+    transition: none;
+  }
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  /* 区块标题要读得出是「一整块的标题」，所以既加分隔线也拉开间距。
+     只改间距不加线的话，13px 的小字撑不起分节的分量。 */
+  margin: 0 0 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.list-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.more {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+/* 归档页按年分组 */
+.year-group {
+  margin: 0 0 34px;
+}
+.year-group > h2 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   分类 / 标签
+   ========================================================================== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+.chip .count {
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分类芯片比标签重一档：它是页面的主干，标签是补充 */
+.chip-lg {
+  padding: 7px 16px;
+  font-size: 15.5px;
+  font-weight: 550;
+  color: var(--text);
+}
+.chip-lg .count {
+  font-size: 13px;
+}
+
+/* 分类页顶部的全局概览：先看清有哪些分类和标签，再往下看文章 */
+.overview {
+  margin: 0 0 44px;
+  padding: 0 0 32px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.overview-tags {
+  margin-top: 26px;
+}
+.overview-tags h2 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* 分组标题里的「· N posts」，比分类名轻 */
+.list-head h2 .sub {
+  color: var(--text-3);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.list-head h2 a {
+  color: inherit;
+}
+.list-head h2 a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* 锚点跳转时给标题留出顶部余量，不要贴着视口上沿 */
+.year-group[id] {
+  scroll-margin-top: 24px;
+}
+
+/* ==========================================================================
+   文章页
+   ========================================================================== */
+.post-header {
+  margin: 0 0 34px;
+}
+.post-header h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.post-meta {
+  margin: 10px 0 0;
+  color: var(--text-3);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.post-meta a {
+  color: var(--text-3);
+}
+.post-meta a:hover {
+  color: var(--accent);
+}
+
+.post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 14px;
+}
+.post-nav a {
+  max-width: 46%;
+}
+.post-nav .next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.translation-link {
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   回到顶部
+   44px 是触摸目标的最小推荐尺寸。平时 opacity:0 + pointer-events:none，
+   不占用右下角，也不会拦截那一片区域的点击。
+   ========================================================================== */
+.scroll-top {
+  position: fixed;
+  right: 32px;
+  bottom: 32px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-soft);
+  color: var(--text-2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: manipulation;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.07);
+  transition: opacity 0.28s ease, transform 0.14s ease,
+    background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.scroll-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.scroll-top:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.scroll-top:active {
+  transform: scale(0.92);
+}
+.scroll-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.scroll-top svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-top {
+    transition: opacity 0.28s ease;
+  }
+}
+
+@media (max-width: 640px) {
+  .scroll-top {
+    right: 16px;
+    bottom: 20px;
+  }
+}
+
+/* ==========================================================================
+   目录 TOC
+   窄屏：正文上方一个可折叠块。
+   宽屏（视口够放得下才启用）：浮在正文左侧，跟随滚动。
+   ========================================================================== */
+.toc {
+  margin: 0 0 34px;
+}
+
+.toc-box > summary {
+  cursor: pointer;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  list-style: none;
+}
+.toc-box > summary::-webkit-details-marker {
+  display: none;
+}
+.toc-box > summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s ease;
+}
+.toc-box[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.toc ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-left: 1px solid var(--border-soft);
+}
+.toc li {
+  margin: 0;
+}
+.toc a {
+  display: block;
+  padding: 3px 0 3px 14px;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.toc a:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.toc a[aria-current='true'] {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.toc-l1 a {
+  padding-left: 26px;
+  font-size: 13px;
+}
+.toc-l2 a {
+  padding-left: 38px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* 1180px 起，正文两侧各有约 230px 富余，才把目录移到左边 */
+@media (min-width: 1180px) {
+  .toc {
+    position: fixed;
+    top: 92px;
+    left: max(24px, calc(50% - var(--max-w) / 2 - 236px));
+    width: 212px;
+    margin: 0;
+    z-index: 5;
+  }
+  .toc-box {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .toc-box > summary {
+    /* 宽屏常驻展开，标题只作标识 */
+    pointer-events: none;
+  }
+  .toc-box > summary::before {
+    content: none;
+  }
+}
+
+/* ==========================================================================
+   正文排版
+   ========================================================================== */
+.prose {
+  font-size: 16px;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 1.15em 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 2em 0 0.7em;
+  line-height: 1.5;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  scroll-margin-top: 24px;
+}
+.prose h1 {
+  font-size: 24px;
+}
+.prose h2 {
+  font-size: 21px;
+}
+.prose h3 {
+  font-size: 18px;
+}
+.prose h4 {
+  font-size: 16px;
+}
+
+.prose ul,
+.prose ol {
+  margin: 1.15em 0;
+  padding-left: 1.4em;
+}
+.prose li {
+  margin: 0.35em 0;
+}
+
+.prose blockquote {
+  margin: 1.4em 0;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--border);
+  color: var(--text-2);
+}
+.prose blockquote p:first-child {
+  margin-top: 0;
+}
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.prose img {
+  display: block;
+  margin: 1.6em auto;
+  border-radius: 4px;
+  border: 1px solid var(--border-soft);
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  word-break: break-word;
+}
+
+/* 代码块复制按钮。按钮放在 pre 外面的定位容器上，
+   否则会跟着 pre 的横向滚动一起跑掉。 */
+.code-block {
+  position: relative;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.code-block:hover .copy-btn,
+.copy-btn:focus-visible {
+  opacity: 1;
+}
+.copy-btn:hover {
+  color: var(--text);
+}
+.copy-btn.ok {
+  color: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+/* 暗色下把正文图片压暗一点：450 张 CTF 截图多是白底，深色页面上直接铺
+   会很扎眼。鼠标移上去恢复原样，所以看不清时不必点开也能看真彩。
+   放大后的灯箱图不加滤镜，永远是原始亮度。 */
+:root[data-theme='dark'] .prose img {
+  filter: brightness(0.78) contrast(1.06);
+  transition: filter 0.2s ease;
+}
+:root[data-theme='dark'] .prose img:hover {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='dark'] .prose img {
+    transition: none;
+  }
+}
+
+/* 图片点击放大 */
+.prose img.zoomable {
+  cursor: zoom-in;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 88%, #000);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.lightbox.open {
+  opacity: 1;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 8px 40px rgb(0 0 0 / 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox {
+    transition: none;
+  }
+}
+
+/* 代码块 */
+.prose pre {
+  margin: 1.5em 0;
+  padding: 15px 17px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+.prose pre code {
+  font-family: var(--font-mono);
+}
+
+/* Shiki 双主题：亮色用 github-light，暗色切到 github-dark 的 CSS 变量 */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* 表格 */
+.prose table {
+  width: 100%;
+  margin: 1.5em 0;
+  border-collapse: collapse;
+  font-size: 15px;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.prose th {
+  background: var(--bg-soft);
+  font-weight: 600;
+}
+
+/* KaTeX：块级公式在窄屏可横向滚动，避免撑破布局。
+   overflow 在「内边距边缘」裁剪，而上标/根号/求和符号的字形常常超出行框，
+   所以纵向内边距必须给够——之前只有 2px，E=mc² 的上标 2 顶部就被切掉了。 */
+.prose .katex-display {
+  margin: 1.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.55em 0;
+}
+/* 行内公式同理：上下留一点，避免根号顶部被行框裁掉 */
+.prose .katex {
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   窄屏
+   ========================================================================== */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 18px;
+  }
+  .site-header {
+    padding-top: 26px;
+  }
+  /* 窄屏导航要在一行内放下：站名 + 3 个链接 + 2 个图标。
+     收紧间距和字号，并去掉 spacer——它的 flex:1 会把图标顶到下一行。 */
+  .site-nav {
+    gap: 8px 13px;
+    font-size: 14px;
+  }
+  .site-nav .spacer {
+    display: none;
+  }
+  .brand {
+    font-size: 14px;
+    margin-right: auto;
+  }
+  .search-btn,
+  .theme-toggle {
+    width: 26px;
+    height: 26px;
+  }
+  .search-btn svg,
+  .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+  main.wrap {
+    padding-top: 40px;
+    padding-bottom: 52px;
+  }
+  main.wrap.is-hero {
+    padding-top: 56px;
+  }
+  .intro-heading {
+    font-size: 26px;
+  }
+  .intro-bio {
+    margin-top: 24px;
+  }
+  .home-list {
+    margin-top: 60px;
+  }
+  .post-header h1 {
+    font-size: 23px;
+  }
+  .post-list .title {
+    font-size: 16.5px;
+  }
+}

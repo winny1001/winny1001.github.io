@@ -1,0 +1,29 @@
+---
+import { formatDate, postHref, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  /** 归档/标签这类长列表可以关掉简介，只留标题和日期 */
+  showDescription?: boolean;
+}
+const { posts, showDescription = true } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((post) => (
+      <li>
+        {/* 整条是一个链接：标题、日期、简介都在可点区域内 */}
+        <a class="post-item" href={postHref(post)}>
+          <span class="title">{post.data.title}</span>
+          <time datetime={formatDate(post.data.date)}>
+            {formatDate(post.data.date)}
+          </time>
+          {showDescription && post.data.description && (
+            <span class="excerpt">{post.data.description}</span>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>

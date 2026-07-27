@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+import { ui } from '../lib/ui';
+
+const t = ui(SITE.uiLang);
+---
+
+<BaseLayout title="404" description={t.notFoundBody}>
+  <div class="page-head">
+    <h1>404</h1>
+    <p>{t.notFoundBody}</p>
+  </div>
+  <p><a href="/">{t.goHome}</a> · <a href="/posts/">{t.goAllPosts}</a></p>
+</BaseLayout>

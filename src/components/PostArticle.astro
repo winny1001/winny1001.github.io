@@ -1,0 +1,95 @@
+---
+import { render } from 'astro:content';
+import Toc from './Toc.astro';
+import {
+  getTranslations,
+  getAdjacent,
+  formatDate,
+  postHref,
+  type Post,
+} from '../lib/posts';
+import { langFromId, DEFAULT_LANG } from '../lib/slug';
+import { SITE } from '../lib/site';
+import { ui } from '../lib/ui';
+
+interface Props {
+  post: Post;
+  /** 同路由下的全部文章，用来算上一篇/下一篇 */
+  posts: Post[];
+}
+
+// 中英两套路由共用这一个组件。
+// 之前两个路由页各自抄了一份几乎相同的模板，结果英文页漏掉了标签区块——
+// 不是设计如此，纯粹是两份代码写岔了。抽成组件就不会再岔。
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const translations = await getTranslations(post);
+const { older, newer } = getAdjacent(posts, post);
+const t = ui(SITE.uiLang);
+
+/**
+ * 这一篇是不是某篇文章的译文（而非独立文章）。
+ *
+ * 译文不显示标签：标签属于文章本身，不属于某个语言版本。
+ * 中英文的标签是两套词（「测试」vs「test」），若两边都显示就会分裂成
+ * 两个平行的标签命名空间；而标签页是从去重后的列表生成的（译文被排除），
+ * 于是译文页上那些标签根本没有对应页面，点了就是 404。
+ *
+ * 注意判断依据是 entry id 有没有语言前缀，而不是正文语言：
+ * 用英文写的**独立**文章（foo.md + lang: en）没有前缀，照常显示标签。
+ */
+const isTranslation = langFromId(post.id) !== DEFAULT_LANG;
+---
+
+<article>
+  <header class="post-header">
+    <h1>{post.data.title}</h1>
+    <p class="post-meta">
+      <time datetime={formatDate(post.data.date)}>
+        {formatDate(post.data.date)}
+      </time>
+      <span aria-hidden="true">·</span>
+      <a href={`/categories/${post.data.category}/`}>{post.data.category}</a>
+      {
+        !isTranslation && post.data.tags.length > 0 && (
+          <>
+            <span aria-hidden="true">·</span>
+            {post.data.tags.map((tag) => (
+              <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
+            ))}
+          </>
+        )
+      }
+    </p>
+    {
+      translations.map((tr) => (
+        <p class="translation-link">
+          <a href={postHref(tr)}>{t.otherLanguage(langFromId(tr.id))}</a>
+        </p>
+      ))
+    }
+  </header>
+
+  <Toc headings={headings} />
+
+  <div class="prose">
+    <Content />
+  </div>
+
+  {
+    (older || newer) && (
+      <nav class="post-nav">
+        {older && (
+          <a class="prev" href={postHref(older)}>
+            ← {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a class="next" href={postHref(newer)}>
+            {newer.data.title} →
+          </a>
+        )}
+      </nav>
+    )
+  }
+</article>
