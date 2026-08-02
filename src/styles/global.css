@@ -714,12 +714,24 @@ main.wrap.is-hero {
   border-left: 1px solid transparent;
   color: var(--text-2);
   font-size: 13.5px;
+  /* 保持 1.5。KaTeX 的 font 简写会重置 line-height 再自己接管成 1.2，字号也被
+     顶到 1.21em，含下标的目录项因此比纯文本项高 0.38px——实测就这么多，肉眼
+     看不出。改成 1.6 能抹平它，代价是全站每一条目录项都跟着长高（56 条的那篇
+     目录从 1453px 变 1525px），不划算。至于矩阵、多层分式，行高由 KaTeX 的盒高
+     决定（实测 43.75px / 31.48px），1.5 和 1.6 下完全一样，行高管不着。 */
   line-height: 1.5;
   text-decoration: none;
 }
 .toc a:hover {
   color: var(--text);
   text-decoration: none;
+}
+/* .toc-box 是滚动容器（见下面的 overflow-x），而浏览器默认焦点环画在 border box
+   之外，属于 ink overflow，不计入 scrollWidth，会被祖先直接裁掉；.toc a 的
+   border box 又恰好铺满滚动视口（margin-left:-1px 抵消了 ul 的 border-left），
+   于是焦点环左右两条边正好各被削掉。把它画到框内即可。 */
+.toc a:focus-visible {
+  outline-offset: -2px;
 }
 .toc a[aria-current='true'] {
   color: var(--accent);
@@ -733,6 +745,25 @@ main.wrap.is-hero {
   padding-left: 38px;
   font-size: 12.5px;
   color: var(--text-3);
+}
+
+/* 目录里的 KaTeX。
+   KaTeX 会在关系符、二元运算符处把公式切成多个 .base，所以行内公式在窄栏里
+   能自己换行；但单个 \frac、矩阵、\text{长串} 是不可断的整块，宽度可能超过
+   侧栏。兜底放在 .toc-box 而不是 .toc ul —— ul 有 border-left，而 a 靠
+   margin-left:-1px 把高亮竖线压在这条边框上，一旦 ul 变成滚动容器，这个负方向
+   的溢出既不可滚动又会被裁掉，aria-current 的那根 accent 线就没了。 */
+.toc-box {
+  overflow-x: auto;
+}
+/* KaTeX 解析失败时输出 <span class="katex-error" title="ParseError…"
+   style="color:#cc0000">。颜色写在行内 style 上，而行内声明压过任何不带
+   !important 的作者样式（与特异性无关），所以这里必须 !important —— 不加时
+   实测 computed color 仍是 rgb(204,0,0)。#cc0000 落在暗色底 #1f1d1a 上只有
+   2.86:1，达不到 WCAG AA 的 4.5:1；#ff6b6b 是 6.06:1。
+   另注意 .katex-error 本身不带 .katex 类，写成 .katex .katex-error 选不中。 */
+:root[data-theme='dark'] .katex-error {
+  color: #ff6b6b !important;
 }
 
 /* 1180px 起，正文两侧各有约 230px 富余，才把目录移到左边 */

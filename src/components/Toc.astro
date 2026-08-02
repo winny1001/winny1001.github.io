@@ -1,12 +1,17 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import type { TocPart } from '../lib/rehype-toc-math';
 import { ui } from '../lib/ui';
 import { SITE } from '../lib/site';
+
+// rehypeTocMath 会在含公式的标题上额外挂一个 parts 字段。MarkdownHeading
+// 只声明了 depth/slug/text，这里断言回来。
+type TocHeading = MarkdownHeading & { parts?: TocPart[] };
 
 interface Props {
   headings: MarkdownHeading[];
 }
-const { headings } = Astro.props;
+const headings = Astro.props.headings as TocHeading[];
 const t = ui(SITE.uiLang);
 
 // 收 h1~h3。不能只收 h2 起——有的文章（比如 OS 内核那篇）用 h1 当大节标题，
@@ -31,7 +36,28 @@ const items = picked.map((h) => ({ ...h, level: h.depth - base }));
         <ul>
           {items.map((h) => (
             <li class={`toc-l${Math.min(h.level, 2)}`}>
-              <a href={`#${h.slug}`}>{h.text}</a>
+              <a href={`#${h.slug}`}>
+                {/*
+                  公式片段用 set:html 塞 KaTeX 的产物，文字片段走普通 JSX
+                  子节点由 Astro 自动转义。两者分开处理是刻意的：若先把
+                  KaTeX 的 HTML 和文字拼成一整个字符串再 set:html，就得自己
+                  记着转义文字部分，迟早会漏。
+                */}
+                {h.parts
+                  ? h.parts.map((p) =>
+                      p.type !== 'math' ? (
+                        p.value
+                      ) : p.html ? (
+                        <Fragment set:html={p.html} />
+                      ) : (
+                        // 渲染失败时退回 LaTeX 源码，带上 $ 与 heading.text
+                        // 的降级值保持一致。throwOnError:false 下 KaTeX 不会
+                        // 抛异常，所以这条实际走不到。
+                        `$${p.value}$`
+                      )
+                    )
+                  : h.text}
+              </a>
             </li>
           ))}
         </ul>

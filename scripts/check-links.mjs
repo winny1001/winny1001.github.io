@@ -48,9 +48,35 @@ for (const f of htmls) {
 const broken = { page: [], asset: [], anchor: [] };
 let counts = { page: 0, asset: 0, anchor: 0, external: 0 };
 
+/**
+ * 目录公式渲染的哨兵。
+ *
+ * 正文标题里渲染了 KaTeX 的，目录里对应那条链接也必须渲染了 KaTeX。
+ * 这条断言防的是一种静默回退：rehypeHeadingIds 依赖「unified 按函数引用去重」
+ * 才能抢在 rehypeKatex 之前跑，一旦 @astrojs/markdown-remark 装出第二份副本，
+ * 引用不再相同，去重失效，Astro 末尾那次会真的再跑一遍并整体重赋
+ * file.data.astro.headings，parts 全丢。届时构建成功、锚点不断、check 全绿，
+ * 只有目录文字悄悄变回「构造 s1s_1s1」——没有这条断言就没人会发现。
+ */
+const tocMathBroken = [];
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 for (const f of htmls) {
   const rel = path.relative(DIST, f);
   const h = await readFile(f, 'utf8');
+
+  const nav = h.match(/<nav class="toc"[\s\S]*?<\/nav>/)?.[0];
+  if (nav) {
+    for (const m of h.matchAll(/<h[1-6] id="([^"]+)"[^>]*>([\s\S]*?)<\/h[1-6]>/g)) {
+      if (!m[2].includes('class="katex"')) continue;
+      const link = nav.match(
+        new RegExp(`<a href="#${escapeRe(m[1])}">[\\s\\S]*?</a>`)
+      );
+      if (link && !link[0].includes('class="katex"')) {
+        tocMathBroken.push(`${rel} #${m[1]}`);
+      }
+    }
+  }
 
   const refs = [
     ...[...h.matchAll(/<a\s[^>]*href="([^"]+)"/g)].map((m) => ['link', m[1]]),
@@ -110,8 +136,13 @@ console.log('');
 show('断掉的页面链接', broken.page);
 show('缺失的资源', broken.asset);
 show('指向不存在 id 的锚点', broken.anchor);
+show('标题渲染了公式但目录没渲染', tocMathBroken);
 
-const bad = broken.page.length + broken.asset.length + broken.anchor.length;
+const bad =
+  broken.page.length +
+  broken.asset.length +
+  broken.anchor.length +
+  tocMathBroken.length;
 console.log('');
 console.log(bad === 0 ? '✅ 全站无断链' : `❌ ${bad} 处问题`);
 process.exit(bad === 0 ? 0 : 1);
